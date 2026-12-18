@@ -25,3 +25,13 @@ Dengan Android SDK terpasang dan `ANDROID_HOME` menunjuk ke SDK, jalankan dari d
 ```
 
 APK debug dibuat di `app/build/outputs/apk/debug/app-debug.apk`. Tes unit: 28/28 pada 1.0.10.
+
+## Lisensi
+
+- Repo ini tidak berisi file LICENSE: tidak ada lisensi open-source yang diberikan untuk kode aplikasi ini.
+- Tidak ada kode library pihak ketiga yang disertakan di dalam tree repo ini (tidak ada folder `libs`, tidak ada file `.jar`/`.aar` untuk aplikasi — satu-satunya `.jar` adalah `gradle-wrapper.jar`, perkakas build Gradle). Dependensi yang dipakai (AndroidX Compose, WebKit, dan lainnya) dideklarasikan di `app/build.gradle.kts` dan diunduh dari Maven saat build; lisensi masing-masing library tersebut tidak tercantum di repo ini.
+
+## Konten
+
+- Tidak ada file video atau media lain yang dibundel di repo ini; satu-satunya gambar di dalam repo adalah artwork aplikasi sendiri (ikon launcher dan banner TV di `app/src/main/res`).
+- Aplikasi memuat X di dalam WebView (langsung ke `https://x.com/home`); konten yang tampil milik X dan para penggunanya. Aplikasi tidak menyalin atau mendistribusikan ulang konten tersebut.
