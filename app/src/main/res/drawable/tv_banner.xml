@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/tv_banner_base" />
+    <item
+        android:left="105dp"
+        android:top="35dp"
+        android:right="105dp"
+        android:bottom="35dp">
+        <bitmap
+            android:gravity="fill"
+            android:src="@drawable/doom_logo_foreground" />
+    </item>
+</layer-list>

@@ -1,0 +1,9 @@
+signing/
+key.properties
+build/
+.gradle/
+local.properties
+*.apk
+*.idsig
+local-repo/
+.idea/
