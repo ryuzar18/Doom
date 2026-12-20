@@ -1,0 +1,69 @@
+name: Build Doom APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # The release step publishes to this repo's Releases.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Restore signing keystore from secret
+        run: |
+          mkdir -p signing
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > signing/doom.keystore
+
+      - name: Write key.properties from secrets
+        run: |
+          printf 'storeFile=signing/doom.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "${{ secrets.KEYSTORE_PASSWORD }}" "${{ secrets.KEY_ALIAS }}" "${{ secrets.KEY_PASSWORD }}" > key.properties
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Run unit tests
+        run: ./gradlew testTvDebugUnitTest --stacktrace
+
+      - name: Build release APK
+        env:
+          GRADLE_OPTS: -Xmx4g -Xms512m -XX:MaxMetaspaceSize=1g
+          JAVA_OPTS: -Xmx2g
+        run: ./gradlew assembleTvRelease --stacktrace
+
+      - name: Rename APK
+        run: |
+          cp app/build/outputs/apk/tv/release/app-tv-release.apk Doom_v1_0_14.apk
+          ls -la Doom_v1_0_14.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Doom_v1_0_14
+          path: Doom_v1_0_14.apk
+          if-no-files-found: error
+
+      # In-app update (1.0.14): publish the APK plus its SHA-256 to this
+      # repo's Releases under tag v1.0.14, so the app can verify the
+      # download before installing. Re-runs upload over the same tag.
+      - name: Publish GitHub Release
+        run: |
+          sha256sum Doom_v1_0_14.apk | awk '{print $1}' > Doom_v1_0_14.apk.sha256
+          cat Doom_v1_0_14.apk.sha256
+          if gh release view "v1.0.14" >/dev/null 2>&1; then
+            gh release upload "v1.0.14" Doom_v1_0_14.apk Doom_v1_0_14.apk.sha256 --clobber
+          else
+            gh release create "v1.0.14" Doom_v1_0_14.apk Doom_v1_0_14.apk.sha256 --title "Doom 1.0.14" --notes "Doom 1.0.14 untuk Android TV (armeabi-v7a). Update dalam aplikasi memverifikasi SHA-256."
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
